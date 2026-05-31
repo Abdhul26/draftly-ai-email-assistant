@@ -1,0 +1,59 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+
+  token     Token?
+  drafts    Draft[]
+}
+
+model Token {
+  id           String   @id @default(cuid())
+  accessToken  String
+  refreshToken String
+  expiryDate   DateTime?
+
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id])
+
+  createdAt    DateTime @default(now())
+}
+
+enum DraftStatus {
+  pending
+  approved
+  rejected
+  sent
+}
+
+model Draft {
+  id          String   @id @default(cuid())
+
+  subject     String
+  body        String
+
+  aiResponse  String
+
+  status      DraftStatus @default(pending)
+
+  emailFrom   String
+  emailTo     String?
+
+  threadId    String?
+
+  userId      String
+  user        User   @relation(fields: [userId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
